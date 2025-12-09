@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Hut - Order Food Online</title>
+    <link rel="stylesheet" href="order.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* Additional Styles for Order and Cart Forms */
+        
+    </style>
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Order Form -->
+        <div class="order-form-container">
+            <div class="form-header">
+                <h2><i class="fas fa-utensils"></i> Create Your Food Order</h2>
+                <p>Fill out the form below to place your delicious food order</p>
+            </div>
+
+            <form id="orderForm">
+                <!-- Customer Information -->
+                <div class="order-form-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Full Name</label>
+                        <input type="text" id="customerName" class="form-control" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> Phone Number</label>
+                        <input type="tel" id="customerPhone" class="form-control" placeholder="Enter your phone number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email Address</label>
+                        <input type="email" id="customerEmail" class="form-control" placeholder="Enter your email address" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-home"></i> Delivery Address</label>
+                        <input type="text" id="customerAddress" class="form-control" placeholder="Enter your delivery address" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> City</label>
+                        <input type="text" id="customerCity" class="form-control" placeholder="Enter your city" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-clock"></i> Delivery Time</label>
+                        <select id="deliveryTime" class="form-control" required>
+                            <option value="">Select delivery time</option>
+                            <option value="asap">ASAP (30-45 mins)</option>
+                            <option value="1hour">In 1 hour</option>
+                            <option value="2hours">In 2 hours</option>
+                            <option value="specific">Specific Time</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Special Offer Banner -->
+                <div class="special-offer">
+                    <i class="fas fa-gift"></i>
+                    SPECIAL OFFER: Get 20% off on orders above ₱500!
+                </div>
+
+                <!-- Food Selection -->
+                <div class="food-selection">
+                    <h3><i class="fas fa-hamburger"></i> Select Your Food Items</h3>
+                    
+                    <!-- Burgers Section -->
+                    <div class="food-category">
+                        <h4><i class="fas fa-hamburger"></i> Burgers</h4>
+                        <div class="food-items" id="burgersSection">
+                            <!-- Burgers will be loaded dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Fries Section -->
+                    <div class="food-category">
+                        <h4><i class="fas fa-french-fries"></i> Fries</h4>
+                        <div class="food-items" id="friesSection">
+                            <!-- Fries will be loaded dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Pizza Section -->
+                    <div class="food-category">
+                        <h4><i class="fas fa-pizza-slice"></i> Pizzas</h4>
+                        <div class="food-items" id="pizzaSection">
+                            <!-- Pizzas will be loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Special Instructions -->
+                <div class="form-group">
+                    <label><i class="fas fa-edit"></i> Special Instructions</label>
+                    <textarea id="specialInstructions" class="form-control" 
+                              placeholder="Any special instructions for your order (e.g., no onions, extra sauce, etc.)"></textarea>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="form-group">
+                    <label><i class="fas fa-credit-card"></i> Payment Method</label>
+                    <div class="payment-options" id="paymentOptions">
+                        <div class="payment-option" data-value="cod">
+                            <div class="payment-icon">💰</div>
+                            <div>Cash on Delivery</div>
+                        </div>
+                        <div class="payment-option" data-value="gcash">
+                            <div class="payment-icon">📱</div>
+                            <div>GCash</div>
+                        </div>
+                        <div class="payment-option" data-value="card">
+                            <div class="payment-icon">💳</div>
+                            <div>Credit/Debit Card</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="paymentMethod" required>
+                </div>
+
+                <!-- Order Summary Preview -->
+                <div class="order-summary-preview" id="orderSummaryPreview" style="display: none;">
+                    <h4><i class="fas fa-receipt"></i> Order Summary Preview</h4>
+                    <div id="previewContent"></div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary" id="submitOrderBtn">
+                        <i class="fas fa-check-circle"></i> Place Order Now
+                    </button>
+                    <button type="button" class="btn btn-outline" id="clearFormBtn">
+                        <i class="fas fa-redo"></i> Clear Form
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Cart Form -->
+        <div class="cart-container">
+            <div class="cart-header">
+                <h2><i class="fas fa-shopping-cart"></i> Your Order Cart</h2>
+                <p>Review your selected items</p>
+            </div>
+
+            <!-- Cart Items -->
+            <div class="cart-items-container" id="cartItemsContainer">
+                <!-- Cart items will be loaded dynamically -->
+                <div class="empty-cart" id="emptyCartMessage">
+                    <i class="fas fa-shopping-cart"></i>
+                    <p>Your cart is empty</p>
+                    <small>Select food items from the order form</small>
+                </div>
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="cart-summary" id="cartSummary" style="display: none;">
+                <div class="summary-row">
+                    <span class="summary-label">Subtotal:</span>
+                    <span class="summary-value" id="cartSubtotal">₱0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Delivery Fee:</span>
+                    <span class="summary-value" id="cartDeliveryFee">₱20.00</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Tax (12%):</span>
+                    <span class="summary-value" id="cartTax">₱0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Discount:</span>
+                    <span class="summary-value" id="cartDiscount">-₱0.00</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span class="summary-label">Total Amount:</span>
+                    <span class="summary-value" id="cartTotal">₱0.00</span>
+                </div>
+            </div>
+
+            <!-- Delivery Info -->
+            <div class="delivery-info">
+                <i class="fas fa-shipping-fast"></i>
+                <span>Estimated delivery: 30-45 minutes</span>
+            </div>
+
+            <!-- Cart Actions -->
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="updateCartBtn" disabled>
+                    <i class="fas fa-sync-alt"></i> Update Cart
+                </button>
+                <button class="btn btn-primary" id="checkoutBtn" disabled>
+                    <i class="fas fa-check-circle"></i> Proceed to Checkout
+                </button>
+                <button class="btn btn-outline" id="clearCartBtn">
+                    <i class="fas fa-trash-alt"></i> Clear Cart
+                </button>
+            </div>
+
+            <!-- Cart Statistics -->
+            <div class="cart-stats" id="cartStats" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px; display: none;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span>Items in cart:</span>
+                    <strong id="totalItems">0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span>Total quantity:</span>
+                    <strong id="totalQuantity">0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Saved today:</span>
+                    <strong id="totalSavings" style="color: #27ae60;">₱0.00</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Food Inventory Data - Only Burgers, Fries, and Pizza
+        const foodInventory = [
+            // Burgers
+            { id: 1, name: "Classic Cheeseburger", category: "burger", price: 149, calories: "450 cal", rating: 4.8, description: "Juicy beef patty with cheese, lettuce, and tomato" },
+            { id: 2, name: "Bacon BBQ Burger", category: "burger", price: 199, calories: "580 cal", rating: 4.9, description: "Smoky bacon with BBQ sauce and crispy onions" },
+            { id: 3, name: "Double Cheeseburger", category: "burger", price: 219, calories: "750 cal", rating: 4.9, description: "Double beef patties with double cheese" },
+            { id: 4, name: "Spicy Chicken Burger", category: "burger", price: 169, calories: "480 cal", rating: 4.6, description: "Crispy spicy chicken fillet with mayo" },
+            { id: 5, name: "Mushroom Swiss Burger", category: "burger", price: 159, calories: "510 cal", rating: 4.5, description: "Sautéed mushrooms with Swiss cheese" },
+            { id: 6, name: "Veggie Delight", category: "burger", price: 129, calories: "380 cal", rating: 4.4, description: "Grilled vegetable patty with special sauce" },
+
+            // Fries
+            { id: 7, name: "Classic French Fries", category: "fries", price: 69, calories: "365 cal", rating: 4.5, description: "Crispy golden fries with ketchup" },
+            { id: 8, name: "Cheese Loaded Fries", category: "fries", price: 99, calories: "420 cal", rating: 4.8, description: "Fries loaded with melted cheese sauce" },
+            { id: 9, name: "Bacon Cheese Fries", category: "fries", price: 129, calories: "550 cal", rating: 4.9, description: "Fries with cheese and crispy bacon bits" },
+            { id: 10, name: "Garlic Parmesan Fries", category: "fries", price: 89, calories: "390 cal", rating: 4.6, description: "Fries with garlic butter and Parmesan cheese" },
+            { id: 11, name: "Sweet Potato Fries", category: "fries", price: 79, calories: "320 cal", rating: 4.4, description: "Crispy sweet potato fries with dip" },
+            { id: 12, name: "Curly Fries", category: "fries", price: 85, calories: "380 cal", rating: 4.5, description: "Spicy curly fries with ranch dip" },
+
+            // Pizzas
+            { id: 13, name: "Pepperoni Pizza", category: "pizza", price: 299, calories: "285 cal/slice", rating: 4.8, description: "Classic pepperoni with mozzarella cheese" },
+            { id: 14, name: "Margherita Pizza", category: "pizza", price: 279, calories: "260 cal/slice", rating: 4.7, description: "Fresh tomatoes, mozzarella, and basil" },
+            { id: 15, name: "BBQ Chicken Pizza", category: "pizza", price: 329, calories: "310 cal/slice", rating: 4.9, description: "Grilled chicken with BBQ sauce and onions" },
+            { id: 16, name: "Hawaiian Pizza", category: "pizza", price: 289, calories: "275 cal/slice", rating: 4.3, description: "Ham and pineapple combination" },
+            { id: 17, name: "Meat Lovers Pizza", category: "pizza", price: 349, calories: "350 cal/slice", rating: 4.9, description: "Pepperoni, sausage, bacon, and ham" },
+            { id: 18, name: "Veggie Supreme Pizza", category: "pizza", price: 269, calories: "240 cal/slice", rating: 4.6, description: "Bell peppers, mushrooms, onions, olives" }
+        ];
+
+        // Shopping Cart
+        let cart = JSON.parse(localStorage.getItem('burgerHutCart')) || [];
+        let selectedPaymentMethod = '';
+
+        // DOM Ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load food items
+            loadFoodItems();
+            
+            // Load cart
+            loadCart();
+            updateCartSummary();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Load saved form data if exists
+            loadSavedFormData();
+        });
+
+        // Load Food Items
+        function loadFoodItems() {
+            const sections = {
+                burgers: document.getElementById('burgersSection'),
+                fries: document.getElementById('friesSection'),
+                pizza: document.getElementById('pizzaSection')
+            };
+
+            // Clear all sections
+            Object.values(sections).forEach(section => section.innerHTML = '');
+
+            // Populate each category
+            foodInventory.forEach(item => {
+                const foodItem = createFoodItemElement(item);
+                switch(item.category) {
+                    case 'burger':
+                        sections.burgers.appendChild(foodItem);
+                        break;
+                    case 'fries':
+                        sections.fries.appendChild(foodItem);
+                        break;
+                    case 'pizza':
+                        sections.pizza.appendChild(foodItem);
+                        break;
+                }
+            });
+        }
+
+        // Create Food Item Element
+        function createFoodItemElement(item) {
+            const div = document.createElement('div');
+            div.className = 'food-item';
+            div.dataset.id = item.id;
+            div.dataset.name = item.name;
+            div.dataset.price = item.price;
+            
+            // Check if item is in cart
+            const cartItem = cart.find(cartItem => cartItem.id === item.id);
+            const quantity = cartItem ? cartItem.quantity : 0;
+            
+            div.innerHTML = `
+                <div class="food-header">
+                    <div class="food-name">${item.name}</div>
+                    <div class="food-price">₱${item.price.toFixed(2)}</div>
+                </div>
+                <div class="food-description">${item.description}</div>
+                <div class="food-details">
+                    <div class="food-calories">${item.calories}</div>
+                    <div class="food-rating">⭐ ${item.rating}</div>
+                </div>
+                <div class="food-quantity">
+                    <button type="button" class="quantity-btn minus-btn" onclick="decreaseQuantity(${item.id})">-</button>
+                    <input type="number" class="quantity-input" id="qty-${item.id}" 
+                           value="${quantity}" min="0" max="99" 
+                           onchange="updateItemQuantity(${item.id}, this.value)">
+                    <button type="button" class="quantity-btn plus-btn" onclick="increaseQuantity(${item.id})">+</button>
+                </div>
+            `;
+            
+            if (quantity > 0) {
+                div.classList.add('selected');
+            }
+            
+            return div;
+        }
+
+        // Cart Functions
+        function addToCart(itemId) {
+            const item = foodInventory.find(item => item.id === itemId);
+            if (!item) return;
+            
+            const existingItem = cart.find(cartItem => cartItem.id === itemId);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1,
+                    category: item.category
+                });
+            }
+            
+            updateCartUI();
+            showNotification(`${item.name} added to cart!`);
+        }
+
+        function increaseQuantity(itemId) {
+            const existingItem = cart.find(cartItem => cartItem.id === itemId);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                const item = foodInventory.find(item => item.id === itemId);
+                if (item) {
+                    cart.push({
+                        id: item.id,
+                        name: item.name,
+                        price: item.price,
+                        quantity: 1,
+                        category: item.category
+                    });
+                }
+            }
+            
+            updateCartUI();
+        }
+
+        function decreaseQuantity(itemId) {
+            const existingItemIndex = cart.findIndex(cartItem => cartItem.id === itemId);
+            
+            if (existingItemIndex !== -1) {
+                if (cart[existingItemIndex].quantity > 1) {
+                    cart[existingItemIndex].quantity--;
+                } else {
+                    cart.splice(existingItemIndex, 1);
+                }
+                updateCartUI();
+            }
+        }
+
+        function updateItemQuantity(itemId, quantity) {
+            quantity = parseInt(quantity) || 0;
+            
+            const existingItemIndex = cart.findIndex(cartItem => cartItem.id === itemId);
+            
+            if (quantity > 0) {
+                if (existingItemIndex !== -1) {
+                    cart[existingItemIndex].quantity = quantity;
+                } else {
+                    const item = foodInventory.find(item => item.id === itemId);
+                    if (item) {
+                        cart.push({
+                            id: item.id,
+                            name: item.name,
+                            price: item.price,
+                            quantity: quantity,
+                            category: item.category
+                        });
+                    }
+                }
+            } else if (existingItemIndex !== -1) {
+                cart.splice(existingItemIndex, 1);
+            }
+            
+            updateCartUI();
+        }
+
+        function removeFromCart(itemId) {
+            const existingItemIndex = cart.findIndex(cartItem => cartItem.id === itemId);
+            
+            if (existingItemIndex !== -1) {
+                const itemName = cart[existingItemIndex].name;
+                cart.splice(existingItemIndex, 1);
+                updateCartUI();
+                showNotification(`${itemName} removed from cart`);
+            }
+        }
+
+        function updateCartUI() {
+            // Save cart to localStorage
+            localStorage.setItem('burgerHutCart', JSON.stringify(cart));
+            
+            // Update quantity inputs
+            cart.forEach(item => {
+                const qtyInput = document.getElementById(`qty-${item.id}`);
+                if (qtyInput) {
+                    qtyInput.value = item.quantity;
+                    const foodItem = qtyInput.closest('.food-item');
+                    if (foodItem) {
+                        if (item.quantity > 0) {
+                            foodItem.classList.add('selected');
+                        } else {
+                            foodItem.classList.remove('selected');
+                        }
+                    }
+                }
+            });
+            
+            // Reset items not in cart
+            foodInventory.forEach(item => {
+                if (!cart.find(cartItem => cartItem.id === item.id)) {
+                    const qtyInput = document.getElementById(`qty-${item.id}`);
+                    if (qtyInput) {
+                        qtyInput.value = 0;
+                        const foodItem = qtyInput.closest('.food-item');
+                        if (foodItem) {
+                            foodItem.classList.remove('selected');
+                        }
+                    }
+                }
+            });
+            
+            // Update cart display
+            loadCart();
+            updateCartSummary();
+            
+            // Update buttons state
+            updateButtonsState();
+        }
+
+        function loadCart() {
+            const cartItemsContainer = document.getElementById('cartItemsContainer');
+            const emptyCartMessage = document.getElementById('emptyCartMessage');
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '';
+                cartItemsContainer.appendChild(emptyCartMessage);
+                emptyCartMessage.style.display = 'block';
+                return;
+            }
+            
+            emptyCartMessage.style.display = 'none';
+            
+            // Group items by category
+            const groupedItems = {};
+            cart.forEach(item => {
+                if (!groupedItems[item.category]) {
+                    groupedItems[item.category] = [];
+                }
+                groupedItems[item.category].push(item);
+            });
+            
+            let cartHTML = '';
+            
+            // Add items by category
+            Object.keys(groupedItems).forEach(category => {
+                let categoryTitle = '';
+                let categoryIcon = '';
+                
+                switch(category) {
+                    case 'burger':
+                        categoryTitle = '🍔 Burgers';
+                        categoryIcon = 'fa-hamburger';
+                        break;
+                    case 'fries':
+                        categoryTitle = '🍟 Fries';
+                        categoryIcon = 'fa-french-fries';
+                        break;
+                    case 'pizza':
+                        categoryTitle = '🍕 Pizzas';
+                        categoryIcon = 'fa-pizza-slice';
+                        break;
+                }
+                
+                cartHTML += `<div class="cart-category" style="margin-bottom: 15px;">
+                    <div style="font-weight: bold; color: #2c3e50; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas ${categoryIcon}"></i> ${categoryTitle}
+                    </div>`;
+                
+                groupedItems[category].forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    cartHTML += `
+                        <div class="cart-item" data-id="${item.id}">
+                            <div class="cart-item-header">
+                                <div class="cart-item-name">${item.name}</div>
+                                <div class="cart-item-price">₱${item.price.toFixed(2)}</div>
+                            </div>
+                            <div class="cart-item-controls">
+                                <div class="cart-quantity-controls">
+                                    <button class="cart-quantity-btn" onclick="decreaseQuantity(${item.id})">-</button>
+                                    <span class="cart-quantity-display">${item.quantity}</span>
+                                    <button class="cart-quantity-btn" onclick="increaseQuantity(${item.id})">+</button>
+                                </div>
+                                <div class="cart-item-total">₱${itemTotal.toFixed(2)}</div>
+                                <button class="cart-remove-btn" onclick="removeFromCart(${item.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                cartHTML += `</div>`;
+            });
+            
+            cartItemsContainer.innerHTML = cartHTML;
+        }
+
+        function updateCartSummary() {
+            const cartSummary = document.getElementById('cartSummary');
+            const cartStats = document.getElementById('cartStats');
+            
+            if (cart.length === 0) {
+                cartSummary.style.display = 'none';
+                cartStats.style.display = 'none';
+                return;
+            }
+            
+            cartSummary.style.display = 'block';
+            cartStats.style.display = 'block';
+            
+            // Calculate totals
+            let subtotal = 0;
+            let totalItems = 0;
+            let totalQuantity = 0;
+            
+            cart.forEach(item => {
+                subtotal += item.price * item.quantity;
+                totalItems++;
+                totalQuantity += item.quantity;
+            });
+            
+            const deliveryFee = 20.00;
+            const taxRate = 0.12;
+            const taxAmount = subtotal * taxRate;
+            
+            // Apply discount if subtotal > 500
+            let discount = 0;
+            if (subtotal > 500) {
+                discount = subtotal * 0.20; // 20% discount
+            }
+            
+            const totalAmount = subtotal + deliveryFee + taxAmount - discount;
+            
+            // Update summary display
+            document.getElementById('cartSubtotal').textContent = `₱${subtotal.toFixed(2)}`;
+            document.getElementById('cartTax').textContent = `₱${taxAmount.toFixed(2)}`;
+            document.getElementById('cartDiscount').textContent = `-₱${discount.toFixed(2)}`;
+            document.getElementById('cartTotal').textContent = `₱${totalAmount.toFixed(2)}`;
+            
+            // Update statistics
+            document.getElementById('totalItems').textContent = totalItems;
+            document.getElementById('totalQuantity').textContent = totalQuantity;
+            document.getElementById('totalSavings').textContent = `₱${discount.toFixed(2)}`;
+            
+            // Update order summary preview
+            updateOrderSummaryPreview(subtotal, taxAmount, discount, totalAmount);
+        }
+
+        function updateOrderSummaryPreview(subtotal, tax, discount, total) {
+            const preview = document.getElementById('orderSummaryPreview');
+            const content = document.getElementById('previewContent');
+            
+            if (cart.length === 0) {
+                preview.style.display = 'none';
+                return;
+            }
+            
+            preview.style.display = 'block';
+            
+            let previewHTML = `
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-top: 10px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Subtotal:</span>
+                        <span>₱${subtotal.toFixed(2)}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Delivery Fee:</span>
+                        <span>₱20.00</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Tax (12%):</span>
+                        <span>₱${tax.toFixed(2)}</span>
+                    </div>
+            `;
+            
+            if (discount > 0) {
+                previewHTML += `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #27ae60;">
+                        <span>Discount (20%):</span>
+                        <span>-₱${discount.toFixed(2)}</span>
+                    </div>
+                `;
+            }
+            
+            previewHTML += `
+                    <div style="display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 2px solid #ddd; font-weight: bold;">
+                        <span>Total:</span>
+                        <span>₱${total.toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+            
+            content.innerHTML = previewHTML;
+        }
+
+        function updateButtonsState() {
+            const updateCartBtn = document.getElementById('updateCartBtn');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            const submitOrderBtn = document.getElementById('submitOrderBtn');
+            
+            if (cart.length > 0) {
+                updateCartBtn.disabled = false;
+                checkoutBtn.disabled = false;
+                submitOrderBtn.disabled = false;
+            } else {
+                updateCartBtn.disabled = true;
+                checkoutBtn.disabled = true;
+                submitOrderBtn.disabled = true;
+            }
+        }
+
+        // Event Listeners Setup
+        function setupEventListeners() {
+            // Payment method selection
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.payment-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    selectedPaymentMethod = this.dataset.value;
+                    document.getElementById('paymentMethod').value = selectedPaymentMethod;
+                });
+            });
+
+            // Form submission
+            document.getElementById('orderForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitOrder();
+            });
+
+            // Clear form button
+            document.getElementById('clearFormBtn').addEventListener('click', clearForm);
+
+            // Clear cart button
+            document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+
+            // Update cart button
+            document.getElementById('updateCartBtn').addEventListener('click', updateCart);
+
+            // Checkout button
+            document.getElementById('checkoutBtn').addEventListener('click', proceedToCheckout);
+
+            // Save form data on change
+            document.querySelectorAll('#orderForm input, #orderForm select, #orderForm textarea').forEach(element => {
+                element.addEventListener('change', saveFormData);
+            });
+        }
+
+        // Form Functions
+        function saveFormData() {
+            const formData = {
+                customerName: document.getElementById('customerName').value,
+                customerPhone: document.getElementById('customerPhone').value,
+                customerEmail: document.getElementById('customerEmail').value,
+                customerAddress: document.getElementById('customerAddress').value,
+                customerCity: document.getElementById('customerCity').value,
+                deliveryTime: document.getElementById('deliveryTime').value,
+                specialInstructions: document.getElementById('specialInstructions').value,
+                paymentMethod: selectedPaymentMethod
+            };
+            localStorage.setItem('burgerHutFormData', JSON.stringify(formData));
+        }
+
+        function loadSavedFormData() {
+            const savedData = JSON.parse(localStorage.getItem('burgerHutFormData'));
+            if (savedData) {
+                document.getElementById('customerName').value = savedData.customerName || '';
+                document.getElementById('customerPhone').value = savedData.customerPhone || '';
+                document.getElementById('customerEmail').value = savedData.customerEmail || '';
+                document.getElementById('customerAddress').value = savedData.customerAddress || '';
+                document.getElementById('customerCity').value = savedData.customerCity || '';
+                document.getElementById('deliveryTime').value = savedData.deliveryTime || '';
+                document.getElementById('specialInstructions').value = savedData.specialInstructions || '';
+                selectedPaymentMethod = savedData.paymentMethod || '';
+                
+                // Select payment method if saved
+                if (selectedPaymentMethod) {
+                    document.querySelectorAll('.payment-option').forEach(option => {
+                        if (option.dataset.value === selectedPaymentMethod) {
+                            option.classList.add('selected');
+                        }
+                    });
+                    document.getElementById('paymentMethod').value = selectedPaymentMethod;
+                }
+            }
+        }
+
+        function clearForm() {
+            if (confirm('Are you sure you want to clear the form? This will reset all fields.')) {
+                document.getElementById('orderForm').reset();
+                selectedPaymentMethod = '';
+                document.querySelectorAll('.payment-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                document.getElementById('paymentMethod').value = '';
+                localStorage.removeItem('burgerHutFormData');
+                showNotification('Form cleared successfully');
+            }
+        }
+
+        function clearCart() {
+            if (cart.length === 0) {
+                showNotification('Cart is already empty');
+                return;
+            }
+            
+            if (confirm('Are you sure you want to clear your cart? This will remove all items.')) {
+                cart = [];
+                updateCartUI();
+                showNotification('Cart cleared successfully');
+            }
+        }
+
+        function updateCart() {
+            // This function would typically save the cart state
+            showNotification('Cart updated successfully');
+        }
+
+        function submitOrder() {
+            // Validate form
+            if (!validateForm()) {
+                return;
+            }
+
+            // Validate cart
+            if (cart.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Empty Cart',
+                    text: 'Please add items to your cart before placing an order.',
+                    confirmButtonColor: '#e74c3c'
+                });
+                return;
+            }
+
+            // Validate payment method
+            if (!selectedPaymentMethod) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Payment Method Required',
+                    text: 'Please select a payment method.',
+                    confirmButtonColor: '#e74c3c'
+                });
+                return;
+            }
+
+            // Collect form data
+            const orderData = {
+                customer: {
+                    name: document.getElementById('customerName').value,
+                    phone: document.getElementById('customerPhone').value,
+                    email: document.getElementById('customerEmail').value,
+                    address: document.getElementById('customerAddress').value,
+                    city: document.getElementById('customerCity').value
+                },
+                delivery: {
+                    time: document.getElementById('deliveryTime').value,
+                    instructions: document.getElementById('specialInstructions').value
+                },
+                payment: selectedPaymentMethod,
+                items: [...cart],
+                orderDate: new Date().toISOString(),
+                orderId: generateOrderId()
+            };
+
+            // Calculate totals
+            let subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const deliveryFee = 20.00;
+            const taxAmount = subtotal * 0.12;
+            const discount = subtotal > 500 ? subtotal * 0.20 : 0;
+            const totalAmount = subtotal + deliveryFee + taxAmount - discount;
+
+            orderData.total = {
+                subtotal: subtotal,
+                deliveryFee: deliveryFee,
+                tax: taxAmount,
+                discount: discount,
+                total: totalAmount
+            };
+
+            // Save order to localStorage (for admin panel)
+            saveOrderToStorage(orderData);
+
+            // Show success message
+            Swal.fire({
+                icon: 'success',
+                title: 'Order Placed Successfully! 🎉',
+                html: `
+                    <div style="text-align: left; padding: 20px;">
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                            <p><strong>Order ID:</strong> ${orderData.orderId}</p>
+                            <p><strong>Total Amount:</strong> ₱${totalAmount.toFixed(2)}</p>
+                            <p><strong>Payment Method:</strong> ${selectedPaymentMethod.toUpperCase()}</p>
+                            <p><strong>Delivery Time:</strong> ${orderData.delivery.time === 'asap' ? 'ASAP (30-45 mins)' : orderData.delivery.time}</p>
+                        </div>
+                        <p>Thank you for your order, <strong>${orderData.customer.name}</strong>!</p>
+                        <p>Your food will be delivered to:</p>
+                        <p>${orderData.customer.address}, ${orderData.customer.city}</p>
+                        <hr>
+                        <p style="color: #666; font-size: 14px;">
+                            <i class="fas fa-info-circle"></i> You will receive a confirmation email shortly.
+                        </p>
+                    </div>
+                `,
+                confirmButtonText: 'OK',
+                width: 500
+            }).then(() => {
+                // Clear cart and form
+                cart = [];
+                updateCartUI();
+                clearForm();
+                showNotification('Order placed successfully!');
+            });
+        }
+
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                showNotification('Please add items to your cart first');
+                return;
+            }
+
+            // Scroll to form and highlight required fields
+            document.getElementById('orderForm').scrollIntoView({ behavior: 'smooth' });
+            
+            // Highlight first required field if empty
+            const requiredFields = ['customerName', 'customerPhone', 'customerEmail', 'customerAddress', 'customerCity'];
+            for (const fieldId of requiredFields) {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    field.focus();
+                    field.style.borderColor = '#e74c3c';
+                    field.style.boxShadow = '0 0 0 3px rgba(231, 76, 60, 0.3)';
+                    
+                    setTimeout(() => {
+                        field.style.borderColor = '';
+                        field.style.boxShadow = '';
+                    }, 2000);
+                    
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Complete Your Information',
+                        text: 'Please fill in all required fields to proceed.',
+                        confirmButtonColor: '#e74c3c'
+                    });
+                    return;
+                }
+            }
+
+            // If all fields are filled, submit the order
+            submitOrder();
+        }
+
+        function validateForm() {
+            const requiredFields = [
+                { id: 'customerName', name: 'Full Name' },
+                { id: 'customerPhone', name: 'Phone Number' },
+                { id: 'customerEmail', name: 'Email Address' },
+                { id: 'customerAddress', name: 'Delivery Address' },
+                { id: 'customerCity', name: 'City' },
+                { id: 'deliveryTime', name: 'Delivery Time' }
+            ];
+
+            for (const field of requiredFields) {
+                const element = document.getElementById(field.id);
+                if (!element.value.trim()) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Missing Information',
+                        text: `Please fill in the ${field.name} field.`,
+                        confirmButtonColor: '#e74c3c'
+                    });
+                    element.focus();
+                    return false;
+                }
+            }
+
+            // Validate email format
+            const email = document.getElementById('customerEmail').value;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Invalid Email',
+                    text: 'Please enter a valid email address.',
+                    confirmButtonColor: '#e74c3c'
+                });
+                document.getElementById('customerEmail').focus();
+                return false;
+            }
+
+            // Validate phone number (basic validation)
+            const phone = document.getElementById('customerPhone').value;
+            const phoneRegex = /^[0-9+\-\s()]{10,}$/;
+            if (!phoneRegex.test(phone.replace(/\s/g, ''))) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Invalid Phone Number',
+                    text: 'Please enter a valid phone number.',
+                    confirmButtonColor: '#e74c3c'
+                });
+                document.getElementById('customerPhone').focus();
+                return false;
+            }
+
+            return true;
+        }
+
+        function saveOrderToStorage(orderData) {
+            try {
+                // Get existing orders
+                let orders = JSON.parse(localStorage.getItem('burgerHutOrders')) || [];
+                
+                // Add new order
+                orders.push(orderData);
+                
+                // Save back to localStorage
+                localStorage.setItem('burgerHutOrders', JSON.stringify(orders));
+                
+                // Update inventory (reduce stock)
+                updateInventoryAfterOrder(orderData.items);
+                
+                return true;
+            } catch (error) {
+                console.error('Error saving order:', error);
+                return false;
+            }
+        }
+
+        function updateInventoryAfterOrder(items) {
+            // Note: In a real application, this would update server-side inventory
+            // For this demo, we'll just log the inventory reduction
+            console.log('Inventory would be reduced for:', items);
+        }
+
+        function generateOrderId() {
+            const timestamp = Date.now();
+            const random = Math.floor(Math.random() * 1000);
+            return `ORD-${timestamp}-${random}`;
+        }
+
+        // Utility Functions
+        function showNotification(message) {
+            // Remove existing notification
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+
+            // Create new notification
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <span>${message}</span>
+            `;
+
+            document.body.appendChild(notification);
+
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize
+        updateButtonsState();
+    </script>
+</body>
+</html>

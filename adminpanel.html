@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Hut - Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Admin Header */
+        .admin-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 0 30px;
+            height: 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-container i {
+            font-size: 28px;
+            color: #e74c3c;
+        }
+
+        .logo-container h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .logo-container h1 span {
+            font-size: 16px;
+            font-weight: 400;
+            margin-left: 10px;
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+
+        /* Admin Container */
+        .admin-container {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: 250px;
+            background-color: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            padding: 25px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 25px;
+            color: #555;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            border-left-color: #3498db;
+        }
+
+        .nav-item.active {
+            background-color: #e8f4fc;
+            color: #3498db;
+            border-left-color: #3498db;
+            font-weight: 500;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .admin-main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .welcome-section h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* Stats Section */
+        .stats-section h3 {
+            font-size: 22px;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .stat-icon.users {
+            background-color: #3498db;
+        }
+
+        .stat-icon.orders {
+            background-color: #2ecc71;
+        }
+
+        .stat-icon.pending {
+            background-color: #f39c12;
+        }
+
+        .stat-icon.stock {
+            background-color: #e74c3c;
+        }
+
+        .stat-info h4 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        /* Orders Section */
+        .orders-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f2f6;
+        }
+
+        .section-header h3 {
+            font-size: 22px;
+            color: #2c3e50;
+        }
+
+        .view-all {
+            color: #3498db;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.3s;
+        }
+
+        .view-all:hover {
+            color: #2980b9;
+        }
+
+        /* Order Card */
+        .order-card {
+            border: 1px solid #eaeaea;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .order-card:hover {
+            border-color: #3498db;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.1);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .order-header h4 {
+            font-size: 18px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .order-header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status.pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status.processing {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status.completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status.cancelled {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .order-price h4 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        /* Customer Details */
+        .order-customer-details {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .customer-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .customer-detail {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .customer-detail i {
+            color: #3498db;
+            width: 20px;
+            text-align: center;
+        }
+
+        .customer-detail span strong {
+            color: #2c3e50;
+            margin-right: 5px;
+        }
+
+        /* Order Items */
+        .order-items {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+
+        .order-items ul {
+            list-style: none;
+            margin-top: 10px;
+            padding-left: 0;
+        }
+
+        .order-items li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f5f5f5;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .order-items li:last-child {
+            border-bottom: none;
+        }
+
+        /* Order Actions */
+        .order-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .btn-view {
+            background-color: #f8f9fa;
+            color: #495057;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-view:hover {
+            background-color: #e9ecef;
+        }
+
+        .btn-process {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-process:hover {
+            background-color: #218838;
+        }
+
+        .btn-cancel {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background-color: #c82333;
+        }
+
+        .btn-complete {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .btn-complete:hover {
+            background-color: #138496;
+        }
+
+        /* Refresh Button */
+        .refresh-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 15px;
+            transition: background-color 0.3s;
+        }
+
+        .refresh-btn:hover {
+            background-color: #2980b9;
+        }
+
+        /* No Orders Message */
+        .no-orders {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .no-orders i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .admin-container {
+                flex-direction: column;
+            }
+            
+            .admin-sidebar {
+                width: 100%;
+                padding: 15px 0;
+            }
+            
+            .nav-item {
+                padding: 12px 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-main {
+                padding: 20px;
+            }
+            
+            .order-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .order-price {
+                align-self: flex-start;
+            }
+            
+            .customer-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .order-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .order-card {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Loading State */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification.success {
+            background-color: #28a745;
+        }
+
+        .notification.error {
+            background-color: #dc3545;
+        }
+
+        .notification.info {
+            background-color: #17a2b8;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="logo-container">
+            <i class="fas fa-hamburger"></i>
+            <h1>Burger Hut<span>Admin Panel</span></h1>
+        </div>
+        <div class="admin-actions">
+            <button class="refresh-btn" id="refreshBtn">
+                <i class="fas fa-sync-alt"></i> Refresh Orders
+            </button>
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <nav>
+                <a href="#" class="nav-item active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Users</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-box"></i>
+                    <span>Products</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-shipping-fast"></i>
+                    <span>Orders</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+                <h2>Welcome back, Admin!</h2>
+                <p>Manage your Burger Hut delivery business efficiently</p>
+            </section>
+
+            <!-- Stats Cards -->
+            <section class="stats-section">
+                <div class="section-header">
+                    <h3>Admin Dashboard</h3>
+                    <div class="stats-controls">
+                        <button class="refresh-btn" id="refreshStatsBtn">
+                            <i class="fas fa-sync-alt"></i> Refresh Stats
+                        </button>
+                    </div>
+                </div>
+                <div class="stats-grid" id="statsGrid">
+                    <!-- Stats will be loaded by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Recent Orders -->
+            <section class="orders-section">
+                <div class="section-header">
+                    <h3>Recent Orders</h3>
+                    <div>
+                        <button class="refresh-btn" id="refreshOrdersBtn">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <a href="#" class="view-all" id="viewAllBtn">View All <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                
+                <div id="ordersContainer">
+                    <!-- Orders will be loaded by JavaScript -->
+                    <div class="no-orders" id="noOrdersMessage" style="display: none;">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h4>No Orders Yet</h4>
+                        <p>When customers place orders on the website, they will appear here.</p>
+                        <p>Test the system by placing an order on the <a href="order.html" style="color: #3498db; text-decoration: underline;">order page</a>.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Order Management System
+        class OrderManager {
+            constructor() {
+                this.storageKey = 'burgerHutOrders';
+                this.orders = this.loadOrders();
+                this.stats = this.calculateStats();
+                this.isRefreshing = false;
+            }
+
+            loadOrders() {
+                try {
+                    return JSON.parse(localStorage.getItem(this.storageKey)) || [];
+                } catch (error) {
+                    console.error('Error loading orders:', error);
+                    return [];
+                }
+            }
+
+            saveOrders() {
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(this.orders));
+                    return true;
+                } catch (error) {
+                    console.error('Error saving orders:', error);
+                    return false;
+                }
+            }
+
+            calculateStats() {
+                const totalOrders = this.orders.length;
+                const pendingOrders = this.orders.filter(order => order.status === 'pending').length;
+                const processingOrders = this.orders.filter(order => order.status === 'processing').length;
+                const completedOrders = this.orders.filter(order => order.status === 'completed').length;
+                const cancelledOrders = this.orders.filter(order => order.status === 'cancelled').length;
+                
+                // Calculate total revenue
+                const totalRevenue = this.orders
+                    .filter(order => order.status === 'completed')
+                    .reduce((sum, order) => sum + (order.total?.total || 0), 0);
+                
+                // Get unique customers
+                const uniqueCustomers = new Set(this.orders.map(order => order.customer?.email)).size;
+                
+                return {
+                    totalOrders,
+                    pendingOrders,
+                    processingOrders,
+                    completedOrders,
+                    cancelledOrders,
+                    totalRevenue,
+                    uniqueCustomers,
+                    lowStockItems: 3 // Mock data for now
+                };
+            }
+
+            refresh() {
+                if (this.isRefreshing) return;
+                
+                this.isRefreshing = true;
+                this.orders = this.loadOrders();
+                this.stats = this.calculateStats();
+                this.isRefreshing = false;
+                
+                return {
+                    orders: this.orders,
+                    stats: this.stats
+                };
+            }
+
+            getRecentOrders(limit = 10) {
+                return [...this.orders]
+                    .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate))
+                    .slice(0, limit);
+            }
+
+            getOrderById(orderId) {
+                return this.orders.find(order => order.orderId === orderId);
+            }
+
+            updateOrderStatus(orderId, newStatus) {
+                const order = this.getOrderById(orderId);
+                if (order) {
+                    const oldStatus = order.status;
+                    order.status = newStatus;
+                    
+                    // Add status update timestamp
+                    if (!order.statusHistory) {
+                        order.statusHistory = [];
+                    }
+                    order.statusHistory.push({
+                        status: newStatus,
+                        timestamp: new Date().toISOString(),
+                        changedBy: 'admin'
+                    });
+                    
+                    this.saveOrders();
+                    this.stats = this.calculateStats();
+                    
+                    return {
+                        success: true,
+                        order: order,
+                        oldStatus: oldStatus,
+                        newStatus: newStatus
+                    };
+                }
+                return { success: false, message: 'Order not found' };
+            }
+
+            deleteOrder(orderId) {
+                const index = this.orders.findIndex(order => order.orderId === orderId);
+                if (index !== -1) {
+                    const deletedOrder = this.orders.splice(index, 1)[0];
+                    this.saveOrders();
+                    this.stats = this.calculateStats();
+                    return { success: true, order: deletedOrder };
+                }
+                return { success: false, message: 'Order not found' };
+            }
+
+            getOrdersByStatus(status) {
+                return this.orders.filter(order => order.status === status);
+            }
+
+            getOrdersByDateRange(startDate, endDate) {
+                return this.orders.filter(order => {
+                    const orderDate = new Date(order.orderDate);
+                    return orderDate >= new Date(startDate) && orderDate <= new Date(endDate);
+                });
+            }
+        }
+
+        // DOM Elements
+        const ordersContainer = document.getElementById('ordersContainer');
+        const statsGrid = document.getElementById('statsGrid');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const refreshStatsBtn = document.getElementById('refreshStatsBtn');
+        const refreshOrdersBtn = document.getElementById('refreshOrdersBtn');
+        const viewAllBtn = document.getElementById('viewAllBtn');
+        const noOrdersMessage = document.getElementById('noOrdersMessage');
+
+        // Initialize Order Manager
+        const orderManager = new OrderManager();
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardStats();
+            loadRecentOrders();
+            setupEventListeners();
+            
+            // Check for new orders every 30 seconds
+            setInterval(() => {
+                refreshData();
+            }, 30000);
+        });
+
+        // Load Dashboard Stats
+        function loadDashboardStats() {
+            const stats = orderManager.stats;
+            
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-icon users">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4>${stats.uniqueCustomers}</h4>
+                        <p>Total Customers</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon orders">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4>${stats.totalOrders}</h4>
+                        <p>Total Orders</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon pending">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4>${stats.pendingOrders}</h4>
+                        <p>Pending Orders</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon stock">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4>${stats.lowStockItems}</h4>
+                        <p>Low Stock Items</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load Recent Orders
+        function loadRecentOrders() {
+            const orders = orderManager.getRecentOrders(10);
+            
+            if (orders.length === 0) {
+                noOrdersMessage.style.display = 'block';
+                ordersContainer.innerHTML = '';
+                ordersContainer.appendChild(noOrdersMessage);
+                return;
+            }
+            
+            noOrdersMessage.style.display = 'none';
+            ordersContainer.innerHTML = '';
+            
+            orders.forEach(order => {
+                const orderCard = createOrderCard(order);
+                ordersContainer.appendChild(orderCard);
+            });
+        }
+
+        // Create Order Card HTML
+        function createOrderCard(order) {
+            const div = document.createElement('div');
+            div.className = 'order-card';
+            div.id = `order-${order.orderId}`;
+            div.dataset.status = order.status;
+            
+            const formattedDate = formatDate(order.orderDate);
+            const statusClass = order.status;
+            const statusText = order.status.charAt(0).toUpperCase() + order.status.slice(1);
+            
+            // Calculate total items
+            const totalItems = order.items ? order.items.reduce((sum, item) => sum + item.quantity, 0) : 0;
+            
+            div.innerHTML = `
+                <div class="order-header">
+                    <div>
+                        <h4>${order.orderId}</h4>
+                        <p>${totalItems} items • ${formattedDate} • 
+                           <span class="status ${statusClass}">${statusText}</span></p>
+                    </div>
+                    <div class="order-price">
+                        <h4>₱${(order.total?.total || 0).toFixed(2)}</h4>
+                    </div>
+                </div>
+                
+                <div class="order-customer-details">
+                    <div class="customer-info">
+                        <div class="customer-detail">
+                            <i class="fas fa-user"></i>
+                            <span><strong>Customer:</strong> ${order.customer?.name || 'N/A'}</span>
+                        </div>
+                        <div class="customer-detail">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span><strong>Address:</strong> ${order.customer?.address || 'N/A'}, ${order.customer?.city || ''}</span>
+                        </div>
+                        <div class="customer-detail">
+                            <i class="fas fa-credit-card"></i>
+                            <span><strong>Payment:</strong> ${order.payment || 'N/A'}</span>
+                        </div>
+                        <div class="customer-detail">
+                            <i class="fas fa-phone"></i>
+                            <span><strong>Contact:</strong> ${order.customer?.phone || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                ${order.items ? `
+                <div class="order-items">
+                    <p><strong>Items Ordered:</strong></p>
+                    <ul>
+                        ${order.items.map(item => 
+                            `<li>${item.quantity}x ${item.name} - ₱${(item.quantity * item.price).toFixed(2)}</li>`
+                        ).join('')}
+                    </ul>
+                </div>
+                ` : ''}
+                
+                ${order.delivery?.instructions ? `
+                <div class="customer-detail">
+                    <i class="fas fa-sticky-note"></i>
+                    <span><strong>Instructions:</strong> ${order.delivery.instructions}</span>
+                </div>
+                ` : ''}
+                
+                <div class="order-actions">
+                    ${order.status === 'pending' ? `
+                        <button class="btn btn-sm btn-process" onclick="processOrder('${order.orderId}')">
+                            <i class="fas fa-play-circle"></i> Start Processing
+                        </button>
+                    ` : ''}
+                    
+                    ${order.status === 'processing' ? `
+                        <button class="btn btn-sm btn-complete" onclick="completeOrder('${order.orderId}')">
+                            <i class="fas fa-check-circle"></i> Mark as Completed
+                        </button>
+                    ` : ''}
+                    
+                    ${order.status !== 'cancelled' && order.status !== 'completed' ? `
+                        <button class="btn btn-sm btn-cancel" onclick="cancelOrder('${order.orderId}')">
+                            <i class="fas fa-times-circle"></i> Cancel Order
+                        </button>
+                    ` : ''}
+                    
+                    <button class="btn btn-sm btn-view" onclick="viewOrderDetails('${order.orderId}')">
+                        <i class="fas fa-eye"></i> View Details
+                    </button>
+                    
+                    <button class="btn btn-sm btn-delete" onclick="deleteOrder('${order.orderId}')" style="background-color: #6c757d; color: white;">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            `;
+            
+            return div;
+        }
+
+        // Format Date
+        function formatDate(dateString) {
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (error) {
+                return 'Invalid Date';
+            }
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Logout Button
+            logoutBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to logout?')) {
+                    showNotification('Logged out successfully!', 'info');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1000);
+                }
+            });
+            
+            // Refresh All Data
+            refreshBtn.addEventListener('click', refreshData);
+            refreshStatsBtn.addEventListener('click', refreshData);
+            refreshOrdersBtn.addEventListener('click', refreshData);
+            
+            // View All Orders Button
+            viewAllBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                loadRecentOrders();
+                showNotification('Loaded all recent orders', 'info');
+            });
+            
+            // Navigation Items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const section = this.querySelector('span').textContent.toLowerCase();
+                    showNotification(`Navigating to ${section}...`, 'info');
+                    
+                    // In a real app, you would load different content based on section
+                    if (section === 'orders') {
+                        loadRecentOrders();
+                    } else if (section === 'dashboard') {
+                        loadDashboardStats();
+                    }
+                });
+            });
+        }
+
+        // Refresh Data
+        function refreshData() {
+            showNotification('Refreshing data...', 'info');
+            
+            // Refresh orders from localStorage
+            const refreshed = orderManager.refresh();
+            
+            // Update UI
+            loadDashboardStats();
+            loadRecentOrders();
+            
+            showNotification('Data refreshed successfully!', 'success');
+        }
+
+        // Order Actions Functions
+        function viewOrderDetails(orderId) {
+            const order = orderManager.getOrderById(orderId);
+            if (!order) {
+                showNotification('Order not found!', 'error');
+                return;
+            }
+            
+            const itemsList = order.items ? order.items.map(item => 
+                `• ${item.quantity}x ${item.name} @ ₱${item.price.toFixed(2)} each (₱${(item.quantity * item.price).toFixed(2)})`
+            ).join('\n') : 'No items found';
+            
+            const details = `
+📋 ORDER DETAILS
+────────────────
+Order ID: ${order.orderId}
+Status: ${order.status.toUpperCase()}
+Date: ${formatDate(order.orderDate)}
+Payment: ${order.payment || 'N/A'}
+
+👤 CUSTOMER INFO
+────────────────
+Name: ${order.customer?.name || 'N/A'}
+Phone: ${order.customer?.phone || 'N/A'}
+Email: ${order.customer?.email || 'N/A'}
+Address: ${order.customer?.address || 'N/A'}, ${order.customer?.city || ''}
+
+🚚 DELIVERY INFO
+────────────────
+Time: ${order.delivery?.time || 'ASAP'}
+Instructions: ${order.delivery?.instructions || 'None'}
+
+🛒 ORDER ITEMS
+────────────────
+${itemsList}
+
+💰 PAYMENT SUMMARY
+────────────────
+Subtotal: ₱${(order.total?.subtotal || 0).toFixed(2)}
+Delivery Fee: ₱${(order.total?.deliveryFee || 20).toFixed(2)}
+Tax (12%): ₱${(order.total?.tax || 0).toFixed(2)}
+Discount: -₱${(order.total?.discount || 0).toFixed(2)}
+────────────
+TOTAL: ₱${(order.total?.total || 0).toFixed(2)}
+            `;
+            
+            alert(details);
+        }
+
+        function processOrder(orderId) {
+            if (!confirm('Start processing this order?')) return;
+            
+            const result = orderManager.updateOrderStatus(orderId, 'processing');
+            if (result.success) {
+                // Update the order card
+                updateOrderCardUI(orderId);
+                showNotification(`Order ${orderId} is now being processed`, 'success');
+            } else {
+                showNotification(result.message, 'error');
+            }
+        }
+
+        function completeOrder(orderId) {
+            if (!confirm('Mark this order as completed?')) return;
+            
+            const result = orderManager.updateOrderStatus(orderId, 'completed');
+            if (result.success) {
+                // Update the order card
+                updateOrderCardUI(orderId);
+                showNotification(`Order ${orderId} marked as completed`, 'success');
+            } else {
+                showNotification(result.message, 'error');
+            }
+        }
+
+        function cancelOrder(orderId) {
+            if (!confirm('Cancel this order? This action cannot be undone.')) return;
+            
+            const result = orderManager.updateOrderStatus(orderId, 'cancelled');
+            if (result.success) {
+                // Update the order card
+                updateOrderCardUI(orderId);
+                showNotification(`Order ${orderId} has been cancelled`, 'success');
+            } else {
+                showNotification(result.message, 'error');
+            }
+        }
+
+        function deleteOrder(orderId) {
+            if (!confirm('Delete this order permanently? This action cannot be undone.')) return;
+            
+            const result = orderManager.deleteOrder(orderId);
+            if (result.success) {
+                // Remove the order card with animation
+                const orderCard = document.getElementById(`order-${orderId}`);
+                orderCard.style.opacity = '0.5';
+                orderCard.classList.add('loading');
+                
+                setTimeout(() => {
+                    orderCard.remove();
+                    // Reload stats
+                    loadDashboardStats();
+                    // Check if no orders left
+                    const orders = orderManager.getRecentOrders();
+                    if (orders.length === 0) {
+                        noOrdersMessage.style.display = 'block';
+                        ordersContainer.appendChild(noOrdersMessage);
+                    }
+                    showNotification('Order deleted successfully!', 'success');
+                }, 500);
+            } else {
+                showNotification(result.message, 'error');
+            }
+        }
+
+        function updateOrderCardUI(orderId) {
+            const order = orderManager.getOrderById(orderId);
+            if (!order) return;
+            
+            const orderCard = document.getElementById(`order-${orderId}`);
+            if (!orderCard) return;
+            
+            // Replace with updated card
+            const newOrderCard = createOrderCard(order);
+            orderCard.parentNode.replaceChild(newOrderCard, orderCard);
+            
+            // Reload stats
+            loadDashboardStats();
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            // Remove existing notification
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Create new notification
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            let icon = 'fa-info-circle';
+            if (type === 'success') icon = 'fa-check-circle';
+            if (type === 'error') icon = 'fa-exclamation-circle';
+            
+            notification.innerHTML = `
+                <i class="fas ${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Auto-refresh orders every 30 seconds
+        setInterval(() => {
+            refreshData();
+        }, 30000);
+
+        // Make functions globally available for onclick handlers
+        window.processOrder = processOrder;
+        window.completeOrder = completeOrder;
+        window.cancelOrder = cancelOrder;
+        window.deleteOrder = deleteOrder;
+        window.viewOrderDetails = viewOrderDetails;
+    </script>
+</body>
+</html>

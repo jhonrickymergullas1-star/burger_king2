@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Hut - Sign Up</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="auth-body">
+    <button class="back-btn" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i> Back
+    </button>
+    
+    <div class="auth-container">
+        <div class="logo-small">
+            🍔
+        </div>
+        
+        <h2>Create Your Account</h2>
+        
+        <form id="signupForm">
+            <div class="form-group">
+                <label class="form-label" for="fullName">Full Name</label>
+                <input type="text" id="fullName" name="fullName" class="form-control" required 
+                       placeholder="Enter your full name">
+                <div class="error-message" id="fullNameError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" required 
+                       placeholder="Enter your email">
+                <div class="error-message" id="emailError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" required 
+                       placeholder="Create a password (min. 8 characters)">
+                <div class="error-message" id="passwordError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" required 
+                       placeholder="Confirm your password">
+                <div class="error-message" id="confirmPasswordError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" class="form-control" 
+                       placeholder="Optional phone number">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="address">Delivery Address</label>
+                <input type="text" id="address" name="address" class="form-control" 
+                       placeholder="Optional delivery address">
+            </div>
+            
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-user-plus"></i> Sign Up
+            </button>
+        </form>
+        
+        <p class="auth-link">
+            Already have an account? <a href="login.html">Login here</a>
+        </p>
+    </div>
+
+    <script>
+        // Utility Functions
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-PH', {
+                style: 'currency',
+                currency: 'PHP',
+                minimumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function validateEmail(email) {
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return regex.test(email);
+        }
+
+        function showSuccess(message, title = 'Success!') {
+            return Swal.fire({
+                title: title,
+                text: message,
+                icon: 'success',
+                confirmButtonText: 'OK',
+                timer: 3000
+            });
+        }
+
+        function showError(message, title = 'Error!') {
+            return Swal.fire({
+                title: title,
+                text: message,
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        }
+
+        function showConfirm(message, title = 'Are you sure?') {
+            return Swal.fire({
+                title: title,
+                text: message,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No'
+            });
+        }
+
+        // Initialize data if not exists
+        function initData() {
+            // Initialize users if not exists
+            if (!localStorage.getItem('burgerHutUsers')) {
+                localStorage.setItem('burgerHutUsers', JSON.stringify([]));
+            }
+            
+            // Initialize inventory if not exists
+            if (!localStorage.getItem('burgerHutInventory')) {
+                const inventory = {
+                    burgers: [
+                        {
+                            id: 1,
+                            name: 'Classic Cheese Burger',
+                            description: 'Juicy beef patty with melted cheese, lettuce, tomato, and special sauce',
+                            price: 129.99,
+                            stock: 50,
+                            image: '🍔',
+                            category: 'burger'
+                        },
+                        {
+                            id: 2,
+                            name: 'Bacon Deluxe',
+                            description: 'Double beef patty with crispy bacon, cheese, and BBQ sauce',
+                            price: 179.99,
+                            stock: 30,
+                            image: '🥓',
+                            category: 'burger'
+                        },
+                        {
+                            id: 3,
+                            name: 'Veggie Supreme',
+                            description: 'Grilled vegetable patty with avocado, lettuce, and garlic mayo',
+                            price: 139.99,
+                            stock: 25,
+                            image: '🥬',
+                            category: 'burger'
+                        },
+                        {
+                            id: 4,
+                            name: 'Spicy Chicken Burger',
+                            description: 'Crispy chicken fillet with spicy mayo, lettuce, and pickles',
+                            price: 149.99,
+                            stock: 40,
+                            image: '🍗',
+                            category: 'burger'
+                        },
+                        {
+                            id: 5,
+                            name: 'Mushroom Swiss',
+                            description: 'Beef patty with sautéed mushrooms, Swiss cheese, and truffle aioli',
+                            price: 169.99,
+                            stock: 20,
+                            image: '🍄',
+                            category: 'burger'
+                        },
+                        {
+                            id: 6,
+                            name: 'Double Trouble',
+                            description: 'Two beef patties, double cheese, and special sauce',
+                            price: 199.99,
+                            stock: 35,
+                            image: '🍔🍔',
+                            category: 'burger'
+                        }
+                    ],
+                    addons: [
+                        { id: 101, name: 'Extra Cheese', price: 25.00, stock: 100, category: 'addon' },
+                        { id: 102, name: 'Bacon Strips', price: 35.00, stock: 80, category: 'addon' },
+                        { id: 103, name: 'Avocado', price: 30.00, stock: 50, category: 'addon' },
+                        { id: 104, name: 'Fried Egg', price: 20.00, stock: 60, category: 'addon' },
+                        { id: 105, name: 'Mushrooms', price: 25.00, stock: 40, category: 'addon' },
+                        { id: 106, name: 'Onion Rings', price: 40.00, stock: 30, category: 'addon' },
+                        { id: 107, name: 'Guacamole', price: 45.00, stock: 25, category: 'addon' },
+                        { id: 108, name: 'Extra Patty', price: 60.00, stock: 50, category: 'addon' }
+                    ]
+                };
+                localStorage.setItem('burgerHutInventory', JSON.stringify(inventory));
+            }
+            
+            // Initialize orders if not exists
+            if (!localStorage.getItem('burgerHutOrders')) {
+                localStorage.setItem('burgerHutOrders', JSON.stringify([]));
+            }
+        }
+
+        // Validation Functions
+        function validatePassword(password) {
+            return password.length >= 8;
+        }
+
+        function validateSignupForm(data) {
+            const errors = {};
+            
+            if (!data.fullName || data.fullName.length < 2) {
+                errors.fullName = 'Name must be at least 2 characters';
+            }
+            
+            if (!data.email || !validateEmail(data.email)) {
+                errors.email = 'Please enter a valid email address';
+            }
+            
+            if (!data.password || !validatePassword(data.password)) {
+                errors.password = 'Password must be at least 8 characters';
+            }
+            
+            if (data.password !== data.confirmPassword) {
+                errors.confirmPassword = 'Passwords do not match';
+            }
+            
+            return errors;
+        }
+
+        // UI Helper Functions
+        function showError(field, message) {
+            const errorElement = document.getElementById(field + 'Error');
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+                
+                const input = document.getElementById(field);
+                if (input) {
+                    input.classList.add('error');
+                }
+            }
+        }
+
+        function hideError(field) {
+            const errorElement = document.getElementById(field + 'Error');
+            if (errorElement) {
+                errorElement.style.display = 'none';
+                
+                const input = document.getElementById(field);
+                if (input) {
+                    input.classList.remove('error');
+                }
+            }
+        }
+
+        function clearErrorMessages() {
+            const errorElements = document.querySelectorAll('.error-message');
+            errorElements.forEach(element => {
+                element.style.display = 'none';
+                element.textContent = '';
+            });
+            
+            const inputs = document.querySelectorAll('input.error');
+            inputs.forEach(input => {
+                input.classList.remove('error');
+            });
+        }
+
+        function showErrors(errors) {
+            for (const [field, message] of Object.entries(errors)) {
+                showError(field, message);
+            }
+        }
+
+        // Real-time Validation
+        function validatePasswordStrength() {
+            const password = this.value;
+            
+            if (!password) {
+                hideError('password');
+                return;
+            }
+            
+            if (password.length < 8) {
+                showError('password', 'Password must be at least 8 characters');
+            } else {
+                hideError('password');
+            }
+        }
+
+        function validatePasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = this.value;
+            
+            if (!confirmPassword) {
+                hideError('confirmPassword');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showError('confirmPassword', 'Passwords do not match');
+            } else {
+                hideError('confirmPassword');
+            }
+        }
+
+        // Main Signup Handler
+        function handleSignup(e) {
+            e.preventDefault();
+            
+            // Reset error messages
+            clearErrorMessages();
+            
+            // Get form values
+            const formData = {
+                fullName: document.getElementById('fullName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value,
+                confirmPassword: document.getElementById('confirmPassword').value,
+                phone: document.getElementById('phone').value.trim(),
+                address: document.getElementById('address').value.trim()
+            };
+            
+            // Validate form
+            const errors = validateSignupForm(formData);
+            
+            if (Object.keys(errors).length > 0) {
+                showErrors(errors);
+                return;
+            }
+            
+            // Check if user already exists
+            const users = JSON.parse(localStorage.getItem('burgerHutUsers'));
+            const userExists = users.find(user => user.email === formData.email);
+            
+            if (userExists) {
+                showError('email', 'An account with this email already exists.');
+                return;
+            }
+            
+            // Create user object
+            const userData = {
+                ...formData,
+                signupDate: new Date().toISOString(),
+                role: 'user'
+            };
+            
+            // Remove confirmPassword from saved data
+            delete userData.confirmPassword;
+            
+            // Save user
+            users.push(userData);
+            localStorage.setItem('burgerHutUsers', JSON.stringify(users));
+            
+            // Show success message
+            showSuccess('Account created successfully! You can now login.', 'Registration Complete')
+                .then(() => {
+                    window.location.href = 'login.html';
+                });
+        }
+
+        // Initialize Page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize data
+            initData();
+            
+            // Get form and add event listener
+            const signupForm = document.getElementById('signupForm');
+            if (signupForm) {
+                signupForm.addEventListener('submit', handleSignup);
+                
+                // Real-time validation
+                const passwordInput = document.getElementById('password');
+                const confirmInput = document.getElementById('confirmPassword');
+                
+                if (passwordInput) {
+                    passwordInput.addEventListener('input', validatePasswordStrength);
+                }
+                
+                if (confirmInput) {
+                    confirmInput.addEventListener('input', validatePasswordMatch);
+                }
+            }
+            
+            // Check if user is already logged in
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (currentUser) {
+                showConfirm(`Welcome back, ${currentUser.fullName}! You are already logged in. Go to menu?`, 'Already Logged In')
+                    .then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = 'order.html';
+                        }
+                    });
+            }
+        });
+    </script>
+</body>
+</html>

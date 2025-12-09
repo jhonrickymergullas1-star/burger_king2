@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Hut - Admin Login</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="auth-body admin-login">
+    <button class="back-btn" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i> Back
+    </button>
+    
+    <div class="auth-container">
+        <div class="logo-small">
+            🔐
+        </div>
+        
+        <h2>
+            <span class="admin-icon">🔐</span>
+            Admin Login
+        </h2>
+        
+        <form id="adminLoginForm">
+            <div class="form-group">
+                <label class="form-label" for="adminEmail">Admin Email</label>
+                <input type="email" id="adminEmail" name="adminEmail" class="form-control" required 
+                       placeholder="Enter admin email">
+                <div class="error-message" id="adminEmailError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="adminPassword">Admin Password</label>
+                <input type="password" id="adminPassword" name="adminPassword" class="form-control" required 
+                       placeholder="Enter admin password">
+                <div class="error-message" id="adminPasswordError"></div>
+            </div>
+            
+            <button type="submit" class="btn-submit">
+                <span class="admin-icon">🔐</span>
+                Login to Admin Panel
+            </button>
+        </form>
+        
+        <div class="security-notice">
+            <p><strong>Security Notice:</strong> This area is restricted to authorized personnel only.</p>
+        </div>
+        
+        <p class="auth-link">
+            Regular user? <a href="login.html">Login to user account</a>
+        </p>
+    </div>
+
+    <script>
+        // Utility Functions
+        function showSuccess(message, title = 'Success!') {
+            return Swal.fire({
+                title: title,
+                text: message,
+                icon: 'success',
+                confirmButtonText: 'OK',
+                timer: 3000
+            });
+        }
+
+        function showError(message, title = 'Error!') {
+            return Swal.fire({
+                title: title,
+                text: message,
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        }
+
+        function showConfirm(message, title = 'Are you sure?') {
+            return Swal.fire({
+                title: title,
+                text: message,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No'
+            });
+        }
+
+        // Initialize data if not exists
+        function initData() {
+            // Initialize users if not exists
+            if (!localStorage.getItem('burgerHutUsers')) {
+                localStorage.setItem('burgerHutUsers', JSON.stringify([]));
+            }
+            
+            // Initialize inventory if not exists
+            if (!localStorage.getItem('burgerHutInventory')) {
+                const inventory = {
+                    burgers: [
+                        {
+                            id: 1,
+                            name: 'Classic Cheese Burger',
+                            description: 'Juicy beef patty with melted cheese, lettuce, tomato, and special sauce',
+                            price: 129.99,
+                            stock: 50,
+                            image: '🍔',
+                            category: 'burger'
+                        },
+                        {
+                            id: 2,
+                            name: 'Bacon Deluxe',
+                            description: 'Double beef patty with crispy bacon, cheese, and BBQ sauce',
+                            price: 179.99,
+                            stock: 30,
+                            image: '🥓',
+                            category: 'burger'
+                        },
+                        {
+                            id: 3,
+                            name: 'Veggie Supreme',
+                            description: 'Grilled vegetable patty with avocado, lettuce, and garlic mayo',
+                            price: 139.99,
+                            stock: 25,
+                            image: '🥬',
+                            category: 'burger'
+                        },
+                        {
+                            id: 4,
+                            name: 'Spicy Chicken Burger',
+                            description: 'Crispy chicken fillet with spicy mayo, lettuce, and pickles',
+                            price: 149.99,
+                            stock: 40,
+                            image: '🍗',
+                            category: 'burger'
+                        },
+                        {
+                            id: 5,
+                            name: 'Mushroom Swiss',
+                            description: 'Beef patty with sautéed mushrooms, Swiss cheese, and truffle aioli',
+                            price: 169.99,
+                            stock: 20,
+                            image: '🍄',
+                            category: 'burger'
+                        },
+                        {
+                            id: 6,
+                            name: 'Double Trouble',
+                            description: 'Two beef patties, double cheese, and special sauce',
+                            price: 199.99,
+                            stock: 35,
+                            image: '🍔🍔',
+                            category: 'burger'
+                        }
+                    ],
+                    addons: [
+                        { id: 101, name: 'Extra Cheese', price: 25.00, stock: 100, category: 'addon' },
+                        { id: 102, name: 'Bacon Strips', price: 35.00, stock: 80, category: 'addon' },
+                        { id: 103, name: 'Avocado', price: 30.00, stock: 50, category: 'addon' },
+                        { id: 104, name: 'Fried Egg', price: 20.00, stock: 60, category: 'addon' },
+                        { id: 105, name: 'Mushrooms', price: 25.00, stock: 40, category: 'addon' },
+                        { id: 106, name: 'Onion Rings', price: 40.00, stock: 30, category: 'addon' },
+                        { id: 107, name: 'Guacamole', price: 45.00, stock: 25, category: 'addon' },
+                        { id: 108, name: 'Extra Patty', price: 60.00, stock: 50, category: 'addon' }
+                    ]
+                };
+                localStorage.setItem('burgerHutInventory', JSON.stringify(inventory));
+            }
+            
+            // Initialize orders if not exists
+            if (!localStorage.getItem('burgerHutOrders')) {
+                localStorage.setItem('burgerHutOrders', JSON.stringify([]));
+            }
+        }
+
+        // UI Helper Functions
+        function showError(field, message) {
+            const errorElement = document.getElementById(field + 'Error');
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+                
+                const input = document.getElementById(field);
+                if (input) {
+                    input.classList.add('error');
+                }
+            }
+        }
+
+        function hideError(field) {
+            const errorElement = document.getElementById(field + 'Error');
+            if (errorElement) {
+                errorElement.style.display = 'none';
+                
+                const input = document.getElementById(field);
+                if (input) {
+                    input.classList.remove('error');
+                }
+            }
+        }
+
+        function clearErrorMessages() {
+            const errorElements = document.querySelectorAll('.error-message');
+            errorElements.forEach(element => {
+                element.style.display = 'none';
+                element.textContent = '';
+            });
+            
+            const inputs = document.querySelectorAll('input.error');
+            inputs.forEach(input => {
+                input.classList.remove('error');
+            });
+        }
+
+        // Admin Login Handler
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            
+            // Default admin credentials
+            const DEFAULT_ADMIN_CREDENTIALS = {
+                email: "ricky@burgerhut.com",
+                password: "gwapo"
+            };
+            
+            // Get form values
+            const email = document.getElementById('adminEmail').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            
+            // Check credentials
+            if (email === DEFAULT_ADMIN_CREDENTIALS.email && password === DEFAULT_ADMIN_CREDENTIALS.password) {
+                // Save admin session
+                const adminSession = {
+                    email: email,
+                    loginTime: new Date().toISOString(),
+                    isAdmin: true
+                };
+                localStorage.setItem('adminSession', JSON.stringify(adminSession));
+                
+                showSuccess('Welcome to Burger Hut Admin Panel', 'Admin Access Granted')
+                    .then(() => {
+                        window.location.href = 'adminpanel.html';
+                    });
+            } else {
+                showError('Invalid admin credentials. Please contact system administrator.', 'Access Denied');
+                document.getElementById('adminPassword').value = '';
+            }
+        }
+
+        // Initialize Page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize data
+            initData();
+            
+            // Get form and add event listener
+            const adminLoginForm = document.getElementById('adminLoginForm');
+            if (adminLoginForm) {
+                adminLoginForm.addEventListener('submit', handleAdminLogin);
+            }
+            
+            // Check if admin is already logged in
+            const adminSession = JSON.parse(localStorage.getItem('adminSession'));
+            if (adminSession) {
+                showConfirm('You are already logged in as admin. Go to admin panel?', 'Admin Session Active')
+                    .then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = 'adminpanel.html';
+                        }
+                    });
+            }
+        });
+    </script>
+</body>
+</html>

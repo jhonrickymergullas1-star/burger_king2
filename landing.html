@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Hut - Welcome</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="landing-body">
+    <div class="landing-container">
+        <div class="logo-landing">
+            🍔
+        </div>
+        
+        <h1 class="title">BURGER HUT</h1>
+        <p class="tagline">Taste the Juicy Difference!</p>
+        
+        <div class="feature-list">
+            <div class="feature">
+                <div>🚚</div>
+                <span>Fast Delivery</span>
+            </div>
+            <div class="feature">
+                <div>🔥</div>
+                <span>Fresh Burgers</span>
+            </div>
+            <div class="feature">
+                <div>💰</div>
+                <span>Best Prices</span>
+            </div>
+        </div>
+        
+        <div class="auth-buttons">
+            <button class="auth-btn login-btn" onclick="window.location.href='login.html'">
+                <span class="icon">🔒</span>
+                Login to Your Account
+            </button>
+            
+            <button class="auth-btn signup-btn" onclick="window.location.href='signup.html'">
+                <span class="icon">👤</span>
+                Create New Account
+            </button>
+            
+            <button class="auth-btn guest-btn" onclick="continueAsGuest()">
+                <span class="icon">🍔</span>
+                Continue as Guest
+            </button>
+        </div>
+        
+        <div class="admin-access">
+            <p>Restaurant Management?</p>
+            <button class="admin-btn" onclick="window.location.href='admin-login.html'">
+                <span class="icon">🔐</span>
+                Admin Login
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function showConfirm(message, title = 'Are you sure?') {
+            return Swal.fire({
+                title: title,
+                text: message,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No'
+            });
+        }
+
+        function showSuccess(message, title = 'Success!') {
+            return Swal.fire({
+                title: title,
+                text: message,
+                icon: 'success',
+                confirmButtonText: 'OK',
+                timer: 3000
+            });
+        }
+
+        function continueAsGuest() {
+            showConfirm('Continue as guest? You can browse our menu and place orders without creating an account.', 'Guest Access')
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        localStorage.removeItem('currentUser');
+                        localStorage.setItem('guestMode', 'true');
+                        window.location.href = 'order.html';
+                    }
+                });
+        }
+
+        function initData() {
+            if (!localStorage.getItem('burgerHutUsers')) {
+                localStorage.setItem('burgerHutUsers', JSON.stringify([]));
+            }
+            
+            if (!localStorage.getItem('burgerHutInventory')) {
+                const inventory = {
+                    burgers: [
+                        {
+                            id: 1,
+                            name: 'Classic Cheese Burger',
+                            description: 'Juicy beef patty with melted cheese, lettuce, tomato, and special sauce',
+                            price: 129.99,
+                            stock: 50,
+                            image: '🍔',
+                            category: 'burger'
+                        },
+                        {
+                            id: 2,
+                            name: 'Bacon Deluxe',
+                            description: 'Double beef patty with crispy bacon, cheese, and BBQ sauce',
+                            price: 179.99,
+                            stock: 30,
+                            image: '🥓',
+                            category: 'burger'
+                        },
+                        {
+                            id: 3,
+                            name: 'Veggie Supreme',
+                            description: 'Grilled vegetable patty with avocado, lettuce, and garlic mayo',
+                            price: 139.99,
+                            stock: 25,
+                            image: '🥬',
+                            category: 'burger'
+                        },
+                        {
+                            id: 4,
+                            name: 'Spicy Chicken Burger',
+                            description: 'Crispy chicken fillet with spicy mayo, lettuce, and pickles',
+                            price: 149.99,
+                            stock: 40,
+                            image: '🍗',
+                            category: 'burger'
+                        },
+                        {
+                            id: 5,
+                            name: 'Mushroom Swiss',
+                            description: 'Beef patty with sautéed mushrooms, Swiss cheese, and truffle aioli',
+                            price: 169.99,
+                            stock: 20,
+                            image: '🍄',
+                            category: 'burger'
+                        },
+                        {
+                            id: 6,
+                            name: 'Double Trouble',
+                            description: 'Two beef patties, double cheese, and special sauce',
+                            price: 199.99,
+                            stock: 35,
+                            image: '🍔🍔',
+                            category: 'burger'
+                        }
+                    ],
+                    addons: [
+                        { id: 101, name: 'Extra Cheese', price: 25.00, stock: 100, category: 'addon' },
+                        { id: 102, name: 'Bacon Strips', price: 35.00, stock: 80, category: 'addon' },
+                        { id: 103, name: 'Avocado', price: 30.00, stock: 50, category: 'addon' },
+                        { id: 104, name: 'Fried Egg', price: 20.00, stock: 60, category: 'addon' },
+                        { id: 105, name: 'Mushrooms', price: 25.00, stock: 40, category: 'addon' },
+                        { id: 106, name: 'Onion Rings', price: 40.00, stock: 30, category: 'addon' },
+                        { id: 107, name: 'Guacamole', price: 45.00, stock: 25, category: 'addon' },
+                        { id: 108, name: 'Extra Patty', price: 60.00, stock: 50, category: 'addon' }
+                    ]
+                };
+                localStorage.setItem('burgerHutInventory', JSON.stringify(inventory));
+            }
+            
+            if (!localStorage.getItem('burgerHutOrders')) {
+                localStorage.setItem('burgerHutOrders', JSON.stringify([]));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initData();
+            
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (currentUser) {
+                showConfirm(`Welcome back, ${currentUser.fullName}! You are already logged in. Go to menu?`, 'Already Logged In')
+                    .then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = 'order.html';
+                        }
+                    });
+            }
+            
+            const adminSession = JSON.parse(localStorage.getItem('adminSession'));
+            if (adminSession && window.location.pathname.includes('landing.html')) {
+                showConfirm('You are logged in as admin. Go to admin panel?', 'Admin Session Active')
+                    .then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = 'adminpanel.html';
+                        }
+                    });
+            }
+        });
+    </script>
+</body>
+</html>
